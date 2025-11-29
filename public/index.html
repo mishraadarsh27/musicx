@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicX | The Future of Music Royalties</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-core: #030014;
+            --primary: #8b5cf6;
+            --secondary: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-core);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(3, 0, 20, 0.5);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, #fff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 2rem;
+            transition: color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        /* Hero Slider Section */
+        .slider-container {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        /* Slide Backgrounds (CSS Gradients for "Graphics") */
+        .slide-1 {
+            background: radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15), transparent 50%), radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.15), transparent 50%);
+        }
+
+        .slide-2 {
+            background: radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.15), transparent 50%), radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.15), transparent 50%);
+        }
+
+        .slide-3 {
+            background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.15), transparent 60%);
+        }
+
+        .slide-content {
+            text-align: center;
+            z-index: 10;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--primary);
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: #fff;
+            color: #000;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Slider Controls */
+        .slider-dots {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 20;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .dot.active {
+            background: #fff;
+        }
+
+        /* Graphic Elements */
+        .graphic-circle {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: spin 20s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Story Section */
+        #story {
+            padding: 8rem 2rem;
+            background-color: var(--bg-core);
+            text-align: center;
+            position: relative;
+        }
+
+        #story .content-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        #story h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #story p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        #story strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="logo">MusicX</div>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#technology">Technology</a>
+            <a href="/dashboard.html"
+                style="color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 0.5rem 1rem; border-radius: 8px;">Launch
+                App</a>
+        </div>
+    </nav>
+
+    <div class="slider-container">
+        <!-- Slide 1 -->
+        <div class="slide slide-1 active">
+            <div class="graphic-circle"
+                style="width: 600px; height: 600px; top: 50%; left: 50%; transform: translate(-50%, -50%); border-style: dashed;">
+            </div>
+            <div class="slide-content">
+                <div class="badge">Step 1: Integration</div>
+                <h1>Connect Your<br>Spotify Data</h1>
+                <p class="subtitle">Seamlessly link your artist profile. We track every stream in real-time using secure
+                    API gateways.</p>
+                <a href="/dashboard.html" class="cta-btn">Start Tracking</a>
+            </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide slide-2">
+            <div class="graphic-circle"
+                style="width: 500px; height: 500px; top: 50%; left: 50%; transform: translate(-50%, -50%); border-color: var(--primary);">
+            </div>
+            <div class="slide-content">
+                <div class="badge">Step 2: Smart Contracts</div>
+                <h1>Immutable<br>Royalty Splits</h1>
+                <p class="subtitle">Define contributor percentages once. Our Story Protocol contracts enforce them
+                    forever. No more disputes.</p>
+                <a href="/dashboard.html" class="cta-btn">View Contracts</a>
+            </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide slide-3">
+            <div class="graphic-circle"
+                style="width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%, -50%); border-color: var(--success);">
+            </div>
+            <div class="slide-content">
+                <div class="badge">Step 3: Freedom</div>
+                <h1>Instant<br>Global Payouts</h1>
+                <p class="subtitle">Get paid the moment your music is played. Revenue flows directly to your wallet,
+                    transparently and instantly.</p>
+                <a href="/dashboard.html" class="cta-btn">Go Live</a>
+            </div>
+        </div>
+
+        <div class="slider-dots">
+            <div class="dot active" onclick="goToSlide(0)"></div>
+            <div class="dot" onclick="goToSlide(1)"></div>
+            <div class="dot" onclick="goToSlide(2)"></div>
+        </div>
+    </div>
+
+    <section id="story">
+        <div class="content-wrapper">
+            <h2>The Streaming Music Split Layer</h2>
+            <p>At Developer Camp in Indore, we realized something dark. When 5 producers build a track, they're still
+                fighting over scraps through email chains.</p>
+            <p>We're fixing that. Building a Spotify integration that auto-splits royalties based on <strong>Story
+                    Protocol IP
+                    Assets</strong>.</p>
+            <p style="font-size: 1.5rem; color: #fff; margin-top: 3rem; font-weight: 500;">Fair payment from the first
+                stream. Forever.</p>
+        </div>
+    </section>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+        let currentSlide = 0;
+        const slideInterval = 5000; // 5 seconds
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+
+            slides[index].classList.add('active');
+            dots[index].classList.add('active');
+            currentSlide = index;
+        }
+
+        function nextSlide() {
+            let next = (currentSlide + 1) % slides.length;
+            showSlide(next);
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+            resetTimer();
+        }
+
+        let timer = setInterval(nextSlide, slideInterval);
+
+        function resetTimer() {
+            clearInterval(timer);
+            timer = setInterval(nextSlide, slideInterval);
+        }
+    </script>
+</body>
+
+</html>

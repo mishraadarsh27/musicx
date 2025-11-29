@@ -1,0 +1,11 @@
+version: '3.8'
+services:
+  antigravity:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./antigravity.db:/app/antigravity.db
+    environment:
+      - NODE_ENV=production
+    restart: always

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicX | Autonomous Royalty Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-core: #030014;
+            --bg-card: rgba(17, 25, 40, 0.75);
+            --bg-card-hover: rgba(30, 41, 59, 0.8);
+            --primary: #8b5cf6;
+            --primary-glow: rgba(139, 92, 246, 0.5);
+            --secondary: #06b6d4;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-core);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        /* Layout */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 2rem;
+            height: calc(100vh - 4rem);
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-subtitle {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: -1.5rem;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1.5rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.75rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .pulse {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            box-shadow: 0 0 0 0 rgba(148, 163, 184, 0.7);
+        }
+
+        .pulse.active {
+            background: var(--success);
+            animation: pulse-green 2s infinite;
+        }
+
+        .pulse.inactive {
+            background: var(--danger);
+        }
+
+        @keyframes pulse-green {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .btn {
+            padding: 1rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, var(--danger) 0%, #b91c1c 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-trend {
+            font-size: 0.875rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Tracks Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .tracks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .track-card {
+            padding: 0;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .track-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .track-art {
+            height: 120px;
+            background: linear-gradient(45deg, #1e1b4b, #312e81);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .track-art::after {
+            content: '♫';
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .track-info {
+            padding: 1.5rem;
+        }
+
+        .track-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-artist {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .track-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 1s linear;
+        }
+
+        /* Payouts Feed */
+        .payouts-feed {
+            height: 400px;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .payout-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .payout-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .payout-item:last-child {
+            border-bottom: none;
+        }
+
+        .tx-hash {
+            font-family: monospace;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .payout-amount {
+            font-weight: 600;
+            color: var(--success);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .payout-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* Logs Console */
+        .logs-console {
+            background: #000;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            padding: 1.5rem;
+            height: 300px;
+            overflow-y: auto;
+            color: #d4d4d4;
+        }
+
+        .log-line {
+            margin-bottom: 0.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .log-time {
+            color: #569cd6;
+            min-width: 80px;
+        }
+
+        .log-type {
+            color: #c586c0;
+            min-width: 100px;
+        }
+
+        .log-msg {
+            color: #ce9178;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div>
+                <div class="brand">MusicX</div>
+                <div class="brand-subtitle">Autonomous Royalty Engine</div>
+            </div>
+
+            <div class="glass control-panel">
+                <div class="status-indicator">
+                    <div id="status-dot" class="pulse inactive"></div>
+                    <span id="status-text">SYSTEM OFFLINE</span>
+                </div>
+                <button class="btn btn-start" onclick="controlSystem('start')">
+                    <span>▶</span> Initialize Core
+                </button>
+                <button class="btn btn-stop" onclick="controlSystem('stop')">
+                    <span>⏹</span> Terminate
+                </button>
+            </div>
+
+            <div class="glass stat-card">
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-value" id="total-revenue">$0.00</div>
+                <div class="stat-trend">▲ Real-time</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Stats Row -->
+            <div class="stats-grid">
+                <div class="glass stat-card">
+                    <div class="stat-label">Active Tracks</div>
+                    <div class="stat-value" id="active-tracks">0</div>
+                </div>
+                <div class="glass stat-card">
+                    <div class="stat-label">Total Payouts</div>
+                    <div class="stat-value" id="total-payouts">0</div>
+                </div>
+                <div class="glass stat-card">
+                    <div class="stat-label">Network Status</div>
+                    <div class="stat-value" style="color: var(--secondary);">Story Protocol</div>
+                </div>
+            </div>
+
+            <!-- Tracks Grid -->
+            <section>
+                <div class="section-header">
+                    <div class="section-title">Monitored Assets</div>
+                </div>
+                <div class="tracks-grid" id="tracks-container">
+                    <!-- Tracks injected here -->
+                </div>
+            </section>
+
+            <div class="stats-grid" style="grid-template-columns: 2fr 1fr;">
+                <!-- Payouts Feed -->
+                <section class="glass">
+                    <div class="section-header" style="padding: 1.5rem 1.5rem 0;">
+                        <div class="section-title" style="font-size: 1.2rem;">Live Payout Feed</div>
+                    </div>
+                    <div class="payouts-feed" id="payouts-container">
+                        <!-- Payouts injected here -->
+                    </div>
+                </section>
+
+                <!-- System Logs -->
+                <section class="glass" style="overflow: hidden;">
+                    <div class="section-header" style="padding: 1.5rem 1.5rem 0;">
+                        <div class="section-title" style="font-size: 1.2rem;">System Terminal</div>
+                    </div>
+                    <div class="logs-console" id="logs-container">
+                        <!-- Logs injected here -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // State
+        let isRunning = false;
+        let totalRev = 0;
+
+        async function updateStatus() {
+            try {
+                const res = await fetch('/status');
+                const data = await res.json();
+                isRunning = data.system.running;
+
+                const dot = document.getElementById('status-dot');
+                const text = document.getElementById('status-text');
+
+                if (isRunning) {
+                    dot.className = 'pulse active';
+                    text.textContent = 'SYSTEM ONLINE';
+                    text.style.color = 'var(--success)';
+                } else {
+                    dot.className = 'pulse inactive';
+                    text.textContent = 'SYSTEM OFFLINE';
+                    text.style.color = 'var(--danger)';
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function controlSystem(action) {
+            try {
+                await fetch(`/api/${action}`, { method: 'POST' });
+                updateStatus();
+            } catch (e) { alert('Command Failed'); }
+        }
+
+        async function fetchData() {
+            try {
+                const [tracksRes, payoutsRes, logsRes] = await Promise.all([
+                    fetch('/tracks'),
+                    fetch('/payouts'),
+                    fetch('/logs')
+                ]);
+
+                const tracks = await tracksRes.json();
+                const payouts = await payoutsRes.json();
+                const logs = await logsRes.json();
+
+                // Update Stats
+                document.getElementById('active-tracks').textContent = tracks.length;
+                document.getElementById('total-payouts').textContent = payouts.length;
+
+                totalRev = tracks.reduce((acc, t) => acc + (t.last_stream_count * t.base_rate_usd), 0);
+                document.getElementById('total-revenue').textContent = '$' + totalRev.toFixed(2);
+
+                // Render Tracks
+                const tracksContainer = document.getElementById('tracks-container');
+                tracksContainer.innerHTML = tracks.map((t, i) => `
+                    <div class="glass track-card">
+                        <div class="track-art" style="background: linear-gradient(45deg, hsl(${i * 60}, 70%, 20%), hsl(${i * 60}, 70%, 40%))"></div>
+                        <div class="track-info">
+                            <div class="track-title" title="${t.spotify_id}">${t.spotify_id}</div>
+                            <div class="track-artist">${t.story_ip_asset_id}</div>
+                            
+                            <div class="track-stats">
+                                <span>Streams</span>
+                                <span>${t.last_stream_count.toLocaleString()}</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${Math.min(100, (t.last_stream_count / 10000) * 100)}%"></div>
+                            </div>
+                            
+                            <div class="track-stats" style="margin-top: 0.5rem; color: var(--success);">
+                                <span>Revenue</span>
+                                <span>$${(t.last_stream_count * t.base_rate_usd).toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Render Payouts
+                const payoutsContainer = document.getElementById('payouts-container');
+                payoutsContainer.innerHTML = payouts.map(p => `
+                    <div class="payout-item">
+                        <div>
+                            <div style="font-weight: 500; margin-bottom: 0.25rem;">Royalty Distribution</div>
+                            <div class="tx-hash">${p.tx_hash.substring(0, 16)}...</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="payout-amount">+$${p.amount_usd.toFixed(4)}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">${new Date(p.timestamp).toLocaleTimeString()}</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Render Logs
+                const logsContainer = document.getElementById('logs-container');
+                logsContainer.innerHTML = logs.map(l => `
+                    <div class="log-line">
+                        <span class="log-time">[${new Date(l.timestamp).toLocaleTimeString()}]</span>
+                        <span class="log-type">${l.event_type}</span>
+                        <span class="log-msg">${l.payload.substring(0, 80)}${l.payload.length > 80 ? '...' : ''}</span>
+                    </div>
+                `).join('');
+
+            } catch (err) { console.error(err); }
+        }
+
+        // Loop
+        setInterval(() => {
+            updateStatus();
+            fetchData();
+        }, 1000);
+        updateStatus();
+        fetchData();
+    </script>
+</body>
+
+</html>
